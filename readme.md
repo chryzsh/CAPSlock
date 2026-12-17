@@ -353,7 +353,7 @@ capslock-web [options]
   Optional. Path to the `roadrecon.db` the page uses by default. The path can still be changed in the page settings. `web-gui` only.
   Default: `roadrecon.db` in the current directory
 
-The What-If and Analyze forms also take Exclude Groups: group names or IDs to remove from the user's memberships for that scenario. Unknown groups are rejected.
+The What-If and Analyze forms also take Exclude Groups: group names or IDs to remove from the user's memberships for that scenario. Parent groups and roles reached only through an excluded group are removed too. Unknown groups are rejected.
 
 ### Example Usage
 

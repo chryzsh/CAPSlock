@@ -66,15 +66,17 @@ def _build_user_context(session, user: User, assumed_groups: set[str] = None, as
     )
     direct_group_ids = {g.objectId for g in groups}
     assumed_groups = assumed_groups or set()
+    # Removing the user from a group also removes the parent groups and roles reached through it.
+    kept_group_ids = direct_group_ids - (excluded_groups or set())
 
     # Cache per session: analyze builds this context once per scenario.
-    cache_key = ("group_membership", user.objectId, frozenset(assumed_groups))
+    cache_key = ("group_membership", user.objectId, frozenset(assumed_groups), frozenset(excluded_groups or ()))
     if cache_key not in session.info:
         session.info[cache_key] = (
-            expand_group_ids(session, direct_group_ids),
+            expand_group_ids(session, kept_group_ids),
             expand_group_ids(session, assumed_groups),
             # Role-assignable groups cannot contain groups, so only direct groups hold roles.
-            roles_via_groups(session, direct_group_ids | assumed_groups),
+            roles_via_groups(session, kept_group_ids | assumed_groups),
         )
     group_ids, assumed_groups, group_roles = session.info[cache_key]
 
